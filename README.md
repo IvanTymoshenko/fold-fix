@@ -1,0 +1,78 @@
+<p align="center">
+  <img src="docs/icon.png" width="96" alt="Fold Fix icon">
+</p>
+
+<h1 align="center">Fold Fix</h1>
+
+<p align="center">
+  <b>Your foldable is its own stand.</b><br>
+  Keep the cover screen on when you open the phone halfway, so you can stand it up and watch a video.
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><b>⬇ Download the latest APK</b></a>
+  &nbsp;·&nbsp; Android 14+ foldables &nbsp;·&nbsp; Free &amp; open source &nbsp;·&nbsp; No ads, no tracking
+</p>
+
+---
+
+## Why this exists
+
+I use an OPPO Find N6 and I don't carry a phone stand. A half-open foldable stands on its own
+like a little tent, which is perfect for watching something. But as soon as you open it a bit,
+the phone switches to the big inner screen, which is now facing the wrong way.
+
+Fold Fix tells the phone to keep using the cover screen, however far you open it.
+
+## What it does
+
+- **Cover lock**: one tap and only the cover screen works, whatever the angle. Tap again to go
+  back to normal.
+- **Quick Settings tile**: turn the cover lock on and off from the notification shade.
+- **Auto mode**: pick an angle (say 130°). Below it you get the cover screen, past it the inner
+  screen turns on like normal. Fold it back down and the cover screen comes back.
+- **Always a way back**: while the lock is on there's a notification with a **Turn off** button.
+- Live hinge angle in the app, so you can see exactly where your angle is.
+
+<p align="center">
+  <img src="docs/screenshots/cover-locked.webp" width="260" alt="Cover lock on">
+  &nbsp;
+  <img src="docs/screenshots/cover-auto.webp" width="260" alt="Auto mode">
+</p>
+
+## How it works
+
+Android foldables have "device states" (closed, half-open, open…) that the phone picks from the
+hinge sensor. Android lets the app that's on screen ask for one of those states. Fold Fix asks for
+the "cover screen only" state. Because the phone only accepts that from the app on screen, the
+tile, the notification and auto mode open a tiny invisible screen for a split second to make the
+switch.
+
+## Permissions
+
+- **Notifications**: the "Cover lock is on" notification with its Turn off button.
+- **Display over other apps** (auto mode only): Android only lets an app open that invisible
+  screen from the background with this permission. Fold Fix never draws anything over other apps.
+- **Internet**: only to check GitHub for app updates.
+
+No accounts, no analytics, no ads. Nothing leaves your phone.
+
+## Tested on
+
+- OPPO Find N6, ColorOS 17 (Android 17)
+
+Other foldables on Android 14+ should work if they let apps request the cover screen state. If it
+doesn't work on yours, please open an issue with your phone model.
+
+## Updates
+
+The app checks GitHub for new versions and updates itself (you confirm one system dialog).
+
+## Support
+
+Fold Fix is free. If it saves you buying a stand, you can
+[buy me a coffee](https://buymeacoffee.com/mr.ivan.tymoshenko) ☕
+
+## License
+
+MIT

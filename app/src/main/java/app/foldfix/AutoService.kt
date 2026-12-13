@@ -1,0 +1,115 @@
+package app.foldfix
+
+import android.app.NotificationManager
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.os.IBinder
+import android.os.SystemClock
+import android.util.Log
+
+/**
+ * Auto mode: follows the hinge angle. Below the threshold the cover lock is held (so opening the
+ * phone a little keeps the cover screen); past it the lock is dropped and the inner screen takes over.
+ * A hand-made lock ([Prefs.manual]) wins: auto mode leaves it alone.
+ */
+class AutoService : Service() {
+    companion object {
+        const val ACTION_STOP = "app.foldfix.STOP_AUTO"
+        /** Degrees below the threshold before the lock comes back, so it doesn't flicker at the edge. */
+        const val HYSTERESIS = 8
+        private const val RETRY_MS = 1500L
+
+        fun start(ctx: Context) {
+            runCatching { ctx.startForegroundService(Intent(ctx, AutoService::class.java)) }
+                .onFailure { Log.w(TAG, "can't start auto mode", it) }
+        }
+
+        fun stop(ctx: Context) = ctx.stopService(Intent(ctx, AutoService::class.java))
+
+        /** Pure decision, for tests: true = lock, false = unlock, null = leave it. */
+        fun decide(angle: Float, locked: Boolean, threshold: Int): Boolean? = when {
+            !locked && angle < threshold - HYSTERESIS -> true
+            locked && angle > threshold -> false
+            else -> null
+        }
+    }
+
+    private lateinit var hinge: Hinge
+    private var angle: Float? = null
+    private var lastTry = 0L
+    private val stateListener: (Int) -> Unit = { updateNotification(); evaluate() }
+    private val screen = object : BroadcastReceiver() {
+        // Locking needs us on top, which can't happen with the screen off: retry when it's back.
+        override fun onReceive(c: Context, i: Intent) { lastTry = 0; evaluate() }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        DeviceStates.start(this)
+        DeviceStates.addListener(stateListener)
+        hinge = Hinge(this) { angle = it; evaluate() }
+        hinge.start()
+        registerReceiver(screen, IntentFilter().apply {
+            addAction(Intent.ACTION_USER_PRESENT)
+            addAction(Intent.ACTION_SCREEN_ON)
+        })
+        Updater.maybeCheckInBackground(this)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val p = Prefs(this)
+        if (intent?.action == ACTION_STOP || !p.auto) {
+            p.auto = false
+            stopSelf()
+            if (!p.manual && CoverLock.isOn(this)) CoverLock.switchFromBackground(this, false)
+            Status.refresh(this)
+            LockTileService.refresh(this)
+            return START_NOT_STICKY
+        }
+        startForeground(Status.ID, Status.build(this, CoverLock.isOn(this)), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        // Debug builds: `am start-foreground-service … --ef fake_angle 90` stands in for the hinge.
+        if (BuildConfig.DEBUG && intent?.hasExtra("fake_angle") == true) {
+            angle = intent.getFloatExtra("fake_angle", 0f)
+            lastTry = 0
+        }
+        // Not resetting lastTry here: Status.refresh() restarts us right after each switch, before
+        // the new state is in, and a reset would send the same switch twice.
+        evaluate()
+        return START_STICKY
+    }
+
+    private fun updateNotification() {
+        if (!Prefs(this).auto) return
+        getSystemService(NotificationManager::class.java).notify(Status.ID, Status.build(this, CoverLock.isOn(this)))
+    }
+
+    private fun evaluate() {
+        val p = Prefs(this)
+        val a = angle ?: return
+        if (!p.auto || p.manual) return
+        val want = decide(a, CoverLock.isOn(this), p.threshold) ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastTry < RETRY_MS) return
+        lastTry = now
+        Log.i(TAG, "auto: angle $a → ${if (want) "lock" else "unlock"}")
+        CoverLock.switchFromBackground(this, want)
+    }
+
+    override fun onDestroy() {
+        // Our notification was re-posted with notify() on state changes, so it may outlive the
+        // service: remove it, then show the plain one again if a hand-made lock is still on.
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        getSystemService(NotificationManager::class.java).cancel(Status.ID)
+        if (!Prefs(this).auto) Status.refresh(this)
+        hinge.stop()
+        DeviceStates.removeListener(stateListener)
+        runCatching { unregisterReceiver(screen) }
+        super.onDestroy()
+    }
+}

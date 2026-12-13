@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_label">Cover lock</string>
+    <string name="channel_status">Cover lock status</string>
+</resources>
