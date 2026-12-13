@@ -206,14 +206,14 @@ fun AboutTile() {
             Text("About", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text("Version ${Updater.currentVersion}", style = MaterialTheme.typography.bodyMedium)
             Text(
-                if (BuildConfig.SELF_UPDATE) "Updates are checked automatically." else "Debug build: no updates.",
+                if (BuildConfig.DEBUG) "Debug build: it never updates itself. Get the real app from GitHub." else "Updates are checked automatically.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (BuildConfig.SELF_UPDATE && waiting != null) {
                 Button(onClick = { result = CheckResult.Available(waiting) }) { Text("Update to ${waiting.version}") }
             }
-            if (BuildConfig.SELF_UPDATE) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (BuildConfig.SELF_UPDATE && !BuildConfig.DEBUG) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(enabled = result != CheckResult.Checking, onClick = {
                     result = CheckResult.Checking
                     scope.launch {
