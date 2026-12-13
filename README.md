@@ -10,8 +10,19 @@
 </p>
 
 <p align="center">
+  <a href="https://buymeacoffee.com/mr.ivan.tymoshenko"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="52" alt="Buy me a coffee"></a>
+</p>
+
+<p align="center">
   <a href="../../releases/latest"><b>⬇ Download the latest APK</b></a>
   &nbsp;·&nbsp; Android 14+ foldables &nbsp;·&nbsp; Free &amp; open source &nbsp;·&nbsp; No ads, no tracking
+</p>
+
+<p align="center">
+  <a href="../../releases"><img src="https://img.shields.io/github/downloads/IvanTymoshenko/fold-fix/total?label=downloads&color=f2c14e" alt="Total downloads"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/IvanTymoshenko/fold-fix?label=latest&color=f2c14e" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Android-14%2B-3DDC84?logo=android&logoColor=white" alt="Android 14+">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/IvanTymoshenko/fold-fix?color=555" alt="MIT license"></a>
 </p>
 
 ---
@@ -67,11 +78,6 @@ doesn't work on yours, please open an issue with your phone model.
 ## Updates
 
 The app checks GitHub for new versions and updates itself (you confirm one system dialog).
-
-## Support
-
-Fold Fix is free. If it saves you buying a stand, you can
-[buy me a coffee](https://buymeacoffee.com/mr.ivan.tymoshenko) ☕
 
 ## License
 
