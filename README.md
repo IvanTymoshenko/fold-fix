@@ -79,6 +79,53 @@ doesn't work on yours, please open an issue with your phone model.
 
 The app checks GitHub for new versions and updates itself (you confirm one system dialog).
 
+## Building from source
+
+Want to build Fold Fix yourself? You need:
+
+- **JDK 17 or newer**
+- **Android SDK** with platform 36 and build-tools 36.0.0 (Android Studio installs these for you)
+
+**With Android Studio:** *File → Open*, pick the project folder, wait for Gradle to sync, then press
+**Run** with your phone connected (USB debugging on).
+
+**From the command line:**
+
+```bash
+git clone https://github.com/IvanTymoshenko/fold-fix.git
+cd fold-fix
+./gradlew assembleDebug                      # → app/build/outputs/apk/debug/app-debug.apk
+adb install app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest                  # unit tests
+```
+
+The debug build installs as a separate app (**Fold Fix Debug**), next to the official one.
+
+**Your own release build:** make a signing key once, then point the build at it with a
+`keystore.properties` file in the project folder (it's in `.gitignore`, never commit it):
+
+```bash
+keytool -genkeypair -v -keystore ~/my-foldfix.jks -alias foldfix -keyalg RSA -keysize 4096 -validity 36500
+```
+
+```properties
+storeFile=/home/you/my-foldfix.jks
+storePassword=your-password
+keyAlias=foldfix
+keyPassword=your-password
+```
+
+```bash
+./gradlew assembleRelease                    # → app/build/outputs/apk/release/app-release.apk
+```
+
+Good to know:
+
+- An APK signed with your key can't update the official release (Android checks the signature), so
+  uninstall the official app first. Keep your key safe: you need the same key for every update.
+- The built-in updater checks this repo's releases. If you publish your own fork, change
+  `GITHUB_REPO` in `app/build.gradle.kts` to your repo.
+
 ## License
 
 MIT
