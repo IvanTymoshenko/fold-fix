@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Slider
@@ -33,6 +34,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -72,6 +74,9 @@ fun FoldScreen(showUpdate: Boolean, onUpdateShown: () -> Unit) {
     var canOverlay by remember { mutableStateOf(Settings.canDrawOverlays(ctx)) }
     var canNotify by remember { mutableStateOf(Status.canPost(ctx)) }
     val hasHinge = remember { Hinge(ctx) {}.available }
+    // Auto mode was switched on without the overlay permission: explain, then send to its toggle.
+    var askOverlay by remember { mutableStateOf(false) }
+    var autoAfterOverlay by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val hinge = Hinge(ctx) { angle = it }
@@ -83,8 +88,13 @@ fun FoldScreen(showUpdate: Boolean, onUpdateShown: () -> Unit) {
     LifecycleResumeEffect(Unit) {
         canOverlay = Settings.canDrawOverlays(ctx)
         canNotify = Status.canPost(ctx)
+        if (autoAfterOverlay) {
+            autoAfterOverlay = false
+            if (canOverlay) p.auto = true
+        }
         coverOn = CoverLock.isOn(ctx); manual = p.manual; auto = p.auto
         if (p.auto && canOverlay) AutoService.start(ctx)
+        LockTileService.refresh(ctx)
         Updater.maybeCheckInBackground(ctx)
         onPauseOrDispose { }
     }
@@ -100,9 +110,10 @@ fun FoldScreen(showUpdate: Boolean, onUpdateShown: () -> Unit) {
         } else Toast.makeText(ctx, "The phone didn't accept the switch", Toast.LENGTH_SHORT).show()
     }
     val setAuto = { on: Boolean ->
+        if (on && !canOverlay) askOverlay = true
+        else {
         p.auto = on; auto = on
         if (on) {
-            if (!canOverlay) openOverlaySettings(ctx)
             AutoService.start(ctx)
         } else {
             AutoService.stop(ctx)
@@ -110,7 +121,12 @@ fun FoldScreen(showUpdate: Boolean, onUpdateShown: () -> Unit) {
             Status.refresh(ctx)
         }
         LockTileService.refresh(ctx)
+        }
     }
+    if (askOverlay) OverlayDialog(
+        onAllow = { askOverlay = false; autoAfterOverlay = true; openOverlaySettings(ctx) },
+        onDismiss = { askOverlay = false },
+    )
 
     Surface(Modifier.fillMaxSize(), color = F.bg, contentColor = F.text) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -165,10 +181,40 @@ fun FoldScreen(showUpdate: Boolean, onUpdateShown: () -> Unit) {
     }
 }
 
+/** Gets as close as an app can to Fold Fix's own "Display over other apps" switch. The per-app
+ *  overlay pages are system-only (ColorOS and AOSP), and the standard intent opens the full app list
+ *  on Android 11+. App info, scrolled to and highlighting the overlay row, is one tap away from it. */
 internal fun openOverlaySettings(ctx: Context) {
-    ctx.startActivity(
-        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    val uri = Uri.parse("package:${ctx.packageName}")
+    val tries = listOf(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri).putExtra(":settings:fragment_args_key", "system_alert_window"),
+        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, uri),
+    )
+    for (i in tries) {
+        try {
+            ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        } catch (_: Exception) {
+        }
+    }
+}
+
+@Composable
+private fun OverlayDialog(onAllow: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = F.surface, titleContentColor = F.text, textContentColor = F.muted,
+        title = { Text("One permission needed") },
+        text = {
+            Text(
+                "Android only lets the app on screen switch to the cover screen. To do it on its own " +
+                    "when you fold the phone, Fold Fix needs \"Display over other apps\".\n\n" +
+                    "It never shows anything over your apps.\n\n" +
+                    "On the next screen tap \"Display over other apps\" (highlighted at the bottom), turn the switch on, then come back.",
+            )
+        },
+        confirmButton = { TextButton(onClick = onAllow) { Text("Open settings", color = F.accent) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Not now", color = F.muted) } },
     )
 }
 
@@ -270,7 +316,8 @@ private fun AutoTile(
             )
             if (auto && !canOverlay) {
                 Text(
-                    "Auto mode needs \"Display over other apps\": the phone only lets an app on screen switch screens.",
+                    "Auto mode needs \"Display over other apps\". Android only lets the app on screen switch screens, " +
+                        "so Fold Fix uses it to switch in the background. It never shows anything over your apps.",
                     fontSize = 13.sp, color = F.error,
                 )
                 BigButton("Allow", filled = true, onClick = onFixOverlay)

@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.ivantymoshenko.foldfix"
         minSdk = 34
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
         // GitHub repo used for in-app update checks (owner/name).
         buildConfigField("String", "GITHUB_REPO", "\"IvanTymoshenko/fold-fix\"")
         buildConfigField("boolean", "SELF_UPDATE", "true")
