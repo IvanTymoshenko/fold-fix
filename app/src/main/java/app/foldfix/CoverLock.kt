@@ -41,7 +41,12 @@ object CoverLock {
 
     fun intent(ctx: Context, action: String, auto: Boolean = false): Intent =
         Intent(ctx, SwitchActivity::class.java).setAction(action).putExtra(EXTRA_AUTO, auto)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+            // NO_USER_ACTION: without it the app underneath (a video player) thinks the user left
+            // it and drops into a floating picture-in-picture window.
+            .addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or
+                    Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION,
+            )
 
     fun pending(ctx: Context, action: String, code: Int): PendingIntent =
         PendingIntent.getActivity(ctx, code, intent(ctx, action), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

@@ -41,7 +41,7 @@ class AutoService : Service() {
     private lateinit var hinge: Hinge
     private var angle: Float? = null
     private var lastTry = 0L
-    private val stateListener: (Int) -> Unit = { updateNotification(); evaluate() }
+    private val stateListener: (Int) -> Unit = { Log.i(TAG, "auto: device state $it, angle $angle"); updateNotification(); evaluate() }
     private val screen = object : BroadcastReceiver() {
         // Locking needs us on top, which can't happen with the screen off: retry when it's back.
         override fun onReceive(c: Context, i: Intent) { lastTry = 0; evaluate() }

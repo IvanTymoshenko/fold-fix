@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1
+- Fixed: a full-screen video could turn into a floating window when you folded the phone with auto mode on.
+
 ## 1.0.0
 - First release.
 - Cover lock: keep only the cover screen on, however far you open the phone.
