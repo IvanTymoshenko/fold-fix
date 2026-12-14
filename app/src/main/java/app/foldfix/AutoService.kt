@@ -22,6 +22,12 @@ class AutoService : Service() {
         /** Degrees below the threshold before the lock comes back, so it doesn't flicker at the edge. */
         const val HYSTERESIS = 8
         private const val RETRY_MS = 1500L
+        /**
+         * At or below this the phone is shut: the cover screen is on anyway, so no lock. Holding it
+         * there keeps the phone in SUB_SCREEN_ONLY instead of CLOSED, and the ColorOS camera then
+         * shows a mirrored preview.
+         */
+        const val CLOSED_ANGLE = 5f
 
         fun start(ctx: Context) {
             runCatching { ctx.startForegroundService(Intent(ctx, AutoService::class.java)) }
@@ -32,6 +38,7 @@ class AutoService : Service() {
 
         /** Pure decision, for tests: true = lock, false = unlock, null = leave it. */
         fun decide(angle: Float, locked: Boolean, threshold: Int): Boolean? = when {
+            angle <= CLOSED_ANGLE -> if (locked) false else null
             !locked && angle < threshold - HYSTERESIS -> true
             locked && angle > threshold -> false
             else -> null

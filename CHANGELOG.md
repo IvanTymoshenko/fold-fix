@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- Fixed: with auto mode on, the camera preview was mirrored while the phone was closed. Auto mode now leaves a closed phone alone and turns the cover lock on as you open it.
+
 ## 1.0.2
 - Turning on auto mode now explains why it needs "Display over other apps" before opening settings.
 - Settings now open on Fold Fix's own page with the right option highlighted, instead of the list of every app.

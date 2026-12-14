@@ -270,6 +270,8 @@ private fun HeroTile(angle: Float?, threshold: Int?, coverOn: Boolean, manual: B
                     coverOn && manual -> "Only the cover screen works, however far you open the phone."
                     coverOn && threshold != null -> "Cover screen until you open past $threshold°."
                     coverOn -> "Only the cover screen works."
+                    threshold != null && angle != null && angle <= app.foldfix.AutoService.CLOSED_ANGLE ->
+                        "Closed. The cover lock comes on when you open the phone."
                     threshold != null -> "Inner screen. Fold below ${threshold - app.foldfix.AutoService.HYSTERESIS}° for the cover screen."
                     else -> "The phone picks the screen as usual."
                 },
