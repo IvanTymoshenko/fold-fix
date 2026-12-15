@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+- Fixed: with auto mode on, the inner screen could take 2 to 4 seconds to turn on when you opened the phone quickly. It now comes on right away.
+- Opening or folding the phone quickly no longer switches the cover screen on and off on the way.
+
 ## 1.0.4
 - Fixed: auto mode could stop working after the cover lock was turned on by hand. Folding the phone drops that lock, but the app still thought it was on and kept auto mode waiting. It now notices and auto mode takes over again.
 
