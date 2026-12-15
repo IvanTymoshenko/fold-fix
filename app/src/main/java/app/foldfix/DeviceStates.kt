@@ -23,6 +23,9 @@ object DeviceStates {
     /** Last state the system reported (-1 = not known yet). */
     @Volatile var current: Int = -1
         private set
+    /** True once this process asked for a state: before that, a stale [Prefs.manual] can be fixed. */
+    @Volatile var requested = false
+        private set
     private val listeners = CopyOnWriteArraySet<(Int) -> Unit>()
     private var started = false
 
@@ -57,6 +60,7 @@ object DeviceStates {
 
     /** Hold [state]. Only works while our app is on top. */
     fun request(ctx: Context, state: Int): Boolean = runCatching {
+        requested = true
         val m = dsm(ctx)!!
         val reqCls = Class.forName("android.hardware.devicestate.DeviceStateRequest")
         val builder = reqCls.getMethod("newBuilder", Int::class.javaPrimitiveType).invoke(null, state)!!

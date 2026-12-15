@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4
+- Fixed: auto mode could stop working after the cover lock was turned on by hand. Folding the phone drops that lock, but the app still thought it was on and kept auto mode waiting. It now notices and auto mode takes over again.
+
 ## 1.0.3
 - Fixed: with auto mode on, the camera preview was mirrored while the phone was closed. Auto mode now leaves a closed phone alone and turns the cover lock on as you open it.
 
