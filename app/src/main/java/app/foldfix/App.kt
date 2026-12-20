@@ -24,6 +24,7 @@ class App : Application() {
             last = state
             LockTileService.refresh(this)
         }
+        UpdateJob.schedule(this)
     }
 }
 

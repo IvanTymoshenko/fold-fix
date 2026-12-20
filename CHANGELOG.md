@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.6
+- The app now checks for updates in the background about twice a day, so you get the "update available" notification even if you never open it.
+
 ## 1.0.5
 - Fixed: with auto mode on, the inner screen could take 2 to 4 seconds to turn on when you opened the phone quickly. It now comes on right away.
 - Opening or folding the phone quickly no longer switches the cover screen on and off on the way.
